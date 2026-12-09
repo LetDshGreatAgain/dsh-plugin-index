@@ -1,0 +1,10 @@
+{
+  "sha": "deadbeef",
+  "truncated": false,
+  "tree": [
+    { "path": "package.json", "type": "blob", "size": 120 },
+    { "path": "src", "type": "tree" },
+    { "path": "src/index.ts", "type": "blob", "size": 300 },
+    { "path": ".dsh/skills/foo/SKILL.md", "type": "blob", "size": 80 }
+  ]
+}

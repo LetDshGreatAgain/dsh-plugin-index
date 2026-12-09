@@ -1,0 +1,43 @@
+name: release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to attach index.tar.gz to'
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Check index exists
+        run: test -f public/index.json || (echo "public/index.json missing — run daily-index first" && exit 1)
+
+      - name: Pack snapshot
+        run: |
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          tar -czf "index-$STAMP.tar.gz" -C public .
+          echo "SNAPSHOT=index-$STAMP.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Upload asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.SNAPSHOT }}
+          tag_name: ${{ inputs.tag || github.event.release.tag_name }}
+          generate_release_notes: false
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public

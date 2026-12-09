@@ -1,0 +1,64 @@
+name: daily-index
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Full recrawl (ignore incremental caches)'
+        type: boolean
+        default: false
+      limit:
+        description: 'Max repos'
+        type: string
+        default: '100'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      IDX_TOKEN: ${{ secrets.IDX_TOKEN }}
+      LIMIT: ${{ inputs.limit || '100' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Native (bundled) feature list
+        run: npx tsx src/cli.ts native --dsh-dir . --out public --overrides data/native-overrides.json
+
+      - name: Crawl
+        run: |
+          if [ "${{ inputs.full }}" = "true" ]; then MODE=--full; else MODE=--incremental; fi
+          npx tsx src/cli.ts crawl $MODE --limit "$LIMIT" --out public --cache .cache --seeds data/seeds.json
+
+      - name: Commit index
+        run: |
+          git config user.name "dsh-index-bot"
+          git config user.email "dsh-index-bot@users.noreply.github.com"
+          git add -f public/index.json public/index.format1.json public/native.json public/entries data/seeds.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            COUNT=$(node -e "console.log(require('./public/index.json').counts.entries)")
+            git commit -m "chore: refresh index ($COUNT entries)"
+            git push
+          fi

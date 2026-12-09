@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/
+.tmp*/
+.tmp-cache*/
+data/cache/
+.env
+.env.local
+*.log

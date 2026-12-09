@@ -1,0 +1,21 @@
+{
+  "total_count": 1,
+  "incomplete_results": false,
+  "items": [
+    {
+      "full_name": "o/r",
+      "name": "r",
+      "owner": { "login": "o" },
+      "description": "A DSH plugin that does things",
+      "stargazers_count": 42,
+      "license": { "spdx_id": "MIT" },
+      "archived": false,
+      "fork": false,
+      "pushed_at": "2026-12-01T00:00:00Z",
+      "updated_at": "2026-12-02T00:00:00Z",
+      "default_branch": "main",
+      "topics": ["dsh-plugin"],
+      "homepage": "https://example.com"
+    }
+  ]
+}
