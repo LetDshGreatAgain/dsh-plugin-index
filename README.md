@@ -6,10 +6,10 @@ DSH 插件的**机器可读索引**。每天由中国时区 02:17 的 GitHub Act
 
 | 文件 | 用途 |
 | --- | --- |
-| `public/index.json` | 完整索引：每个仓库的变体分类、成熟度分、安装目标 |
-| `public/index.format1.json` | DSH 原生「插件市场」格式（兼容官方 `@deepseek-ai/dsh-plugin-market`） |
-| `public/native.json` | DSH 自带的工具与内置插件清单 |
-| `public/entries/<owner>__<name>.json` | 分片，供发现器按需读取 |
+| `docs/index.json` | 完整索引：每个仓库的变体分类、成熟度分、安装目标 |
+| `docs/index.format1.json` | DSH 原生「插件市场」格式（兼容官方 `@deepseek-ai/dsh-plugin-market`） |
+| `docs/native.json` | DSH 自带的工具与内置插件清单 |
+| `docs/entries/<owner>__<name>.json` | 分片，供发现器按需读取 |
 
 部署在 GitHub Pages：
 

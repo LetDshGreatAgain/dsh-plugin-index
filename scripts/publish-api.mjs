@@ -127,7 +127,7 @@ if (!head) {
 
 if (!args.includes('--no-pages')) {
   try {
-    await api('POST', `/repos/${full}/pages`, { source: { branch: 'main', path: '/public' } })
+    await api('POST', `/repos/${full}/pages`, { source: { branch: 'main', path: '/docs' } })
   } catch (error) {
     if (!/→ 409/.test(error.message)) console.log(`pages: ${error.message}`)
   }

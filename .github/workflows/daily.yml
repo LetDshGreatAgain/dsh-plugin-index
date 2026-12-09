@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      IDX_TOKEN: ${{ secrets.IDX_TOKEN }}
+      IDX_TOKEN: ${{ secrets.IDX_TOKEN || github.token }}
       LIMIT: ${{ inputs.limit || '100' }}
     steps:
       - uses: actions/checkout@v4
@@ -43,22 +43,22 @@ jobs:
         run: npm test
 
       - name: Native (bundled) feature list
-        run: npx tsx src/cli.ts native --dsh-dir . --out public --overrides data/native-overrides.json
+        run: npx tsx src/cli.ts native --dsh-dir . --out docs --overrides data/native-overrides.json
 
       - name: Crawl
         run: |
           if [ "${{ inputs.full }}" = "true" ]; then MODE=--full; else MODE=--incremental; fi
-          npx tsx src/cli.ts crawl $MODE --limit "$LIMIT" --out public --cache .cache --seeds data/seeds.json
+          npx tsx src/cli.ts crawl $MODE --limit "$LIMIT" --out docs --cache .cache --seeds data/seeds.json
 
       - name: Commit index
         run: |
           git config user.name "dsh-index-bot"
           git config user.email "dsh-index-bot@users.noreply.github.com"
-          git add -f public/index.json public/index.format1.json public/native.json public/entries data/seeds.json
+          git add -f docs/index.json docs/index.format1.json docs/native.json docs/entries data/seeds.json
           if git diff --cached --quiet; then
             echo "no changes"
           else
-            COUNT=$(node -e "console.log(require('./public/index.json').counts.entries)")
+            COUNT=$(node -e "console.log(require('./docs/index.json').counts.entries)")
             git commit -m "chore: refresh index ($COUNT entries)"
             git push
           fi

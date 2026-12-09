@@ -30,7 +30,7 @@ function readFlags(values: Record<string, unknown>): Flags {
     full: values.full === true,
     incremental: values.incremental === true,
     limit: num(values.limit, 100),
-    out: typeof values.out === 'string' ? values.out : 'public',
+    out: typeof values.out === 'string' ? values.out : 'docs',
     cache: typeof values.cache === 'string' ? values.cache : '.cache',
     dshDir: typeof values['dsh-dir'] === 'string' ? values['dsh-dir'] : undefined,
     seeds: typeof values.seeds === 'string' ? values.seeds : undefined,
