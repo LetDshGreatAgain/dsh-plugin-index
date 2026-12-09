@@ -12,7 +12,7 @@ on:
       limit:
         description: 'Max repos'
         type: string
-        default: '200'
+        default: '800'
 
 permissions:
   contents: write
@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 25
     env:
       IDX_TOKEN: ${{ secrets.IDX_TOKEN || github.token }}
-      LIMIT: ${{ inputs.limit || '200' }}
+      LIMIT: ${{ inputs.limit || '800' }}
     steps:
       - uses: actions/checkout@v4
 
