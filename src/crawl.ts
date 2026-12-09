@@ -290,12 +290,33 @@ async function discover(options: CrawlOptions): Promise<{ repos: RepoMeta[]; par
 
 const MAX_SKILLS_PER_REPO = 80
 
-export const DEFAULT_QUERIES = [
+export const CORE_QUERIES = [
   'topic:dsh-plugin',
   'topic:dsh-skill',
   'dsh-plugin in:name',
   'deepseek-harness plugin in:readme',
 ]
+
+/**
+ * 开发工具类关键词：索引对「开发」这个垂类召回一直偏弱——中文 query 在 GitHub
+ * 搜索里几乎无效，必须用英文的工程词去撞；而裸 `dsh <词>` 会撞上一大堆名字里
+ * 带 dsh 的无关仓库（实测 2000+ 且前排不相关），所以统一用 `dsh-plugin <词>`
+ * 这个限定词，实测前排都是生态内仓库。
+ */
+export const DEV_QUERIES = [
+  'dsh-plugin code in:name,description',
+  'dsh-plugin test in:name,description',
+  'dsh-plugin review in:name,description',
+  'dsh-plugin mcp in:name,description',
+  'dsh-plugin browser in:name,description',
+  'dsh-plugin git in:name,description',
+  'dsh-plugin skill in:name,description',
+  'dsh-plugin lsp in:name,description',
+  'dsh-skill in:name,description',
+  'deepseek harness skill in:name,description',
+]
+
+export const DEFAULT_QUERIES = [...CORE_QUERIES, ...DEV_QUERIES]
 
 export async function crawl(options: CrawlOptions): Promise<CrawlResult> {
   const { client, limit, mode, now } = options

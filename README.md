@@ -54,6 +54,22 @@ npx tsx src/cli.ts native --dsh-dir . --out public
 - `--full` 忽略增量缓存，`--incremental`（默认）按 `pushed_at` 复用旧条目
 - token 只需要 `repo` + `workflow` 两个 scope
 
+### 搜索 query 池
+
+`src/crawl.ts` 里 `DEFAULT_QUERIES = [...CORE_QUERIES, ...DEV_QUERIES]`：
+
+- `CORE_QUERIES`：`topic:dsh-plugin`、`topic:dsh-skill`、`dsh-plugin in:name`、`deepseek-harness plugin in:readme`
+- `DEV_QUERIES`：开发工具垂类，用 `dsh-plugin <英文工程词> in:name,description`（code / test / review / mcp / browser / git / skill / lsp）再补 `dsh-skill`、`deepseek harness skill`。裸 `dsh <词>` 会撞上大量名字带 dsh 的无关仓库，必须带 `dsh-plugin` 限定。
+
+临时换 query 池不用改代码：
+
+```bash
+# 用 | 或换行分隔；不能用逗号（query 本身含 in:name,description）
+DSH_INDEX_QUERIES='dsh-plugin mcp in:name,description|dsh-skill in:name,description' npx tsx src/cli.ts crawl ...
+# 或在默认池后追加
+DSH_INDEX_EXTRA_QUERIES='dsh-plugin rag in:name,description' npx tsx src/cli.ts crawl ...
+```
+
 ## 收录你的仓库
 
 发 PR 在 `data/seeds.json` 的 `repos` 数组里加一行仓库全名即可；每日构建会自动覆盖。

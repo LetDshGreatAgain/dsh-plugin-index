@@ -6,6 +6,21 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { crawl, DEFAULT_QUERIES } from './crawl.js'
+
+/**
+ * query 池覆盖：DSH_INDEX_QUERIES 整体替换，DSH_INDEX_EXTRA_QUERIES 追加。
+ * 分隔符用换行或 `|`——不能用逗号，因为 query 自身带 `in:name,description` 限定词。
+ */
+function resolveQueries(): string[] {
+  const split = (raw: string | undefined): string[] =>
+    (raw ?? '')
+      .split(/\r?\n|\|/)
+      .map((q) => q.trim())
+      .filter((q) => q.length > 0)
+  const override = split(process.env.DSH_INDEX_QUERIES)
+  if (override.length > 0) return override
+  return [...DEFAULT_QUERIES, ...split(process.env.DSH_INDEX_EXTRA_QUERIES)]
+}
 import { GitHubClient } from './github.js'
 import { collectNativeFeatures } from './native.js'
 import type { NativeFeature } from './types.js'
@@ -63,7 +78,7 @@ async function runCrawl(flags: Flags): Promise<number> {
     outDir: flags.out,
     cacheDir: flags.cache,
     now: new Date().toISOString(),
-    queries: DEFAULT_QUERIES,
+    queries: resolveQueries(),
     seeds,
     log: (m) => process.stdout.write(`${m}\n`),
   })

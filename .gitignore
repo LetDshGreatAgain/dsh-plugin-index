@@ -11,3 +11,4 @@ data/cache/
 # 测试夹具里的假 node_modules 必须进仓库
 !test/fixtures/**/node_modules/
 !test/fixtures/**/node_modules/**
+.cache*/
