@@ -111,8 +111,10 @@ for (const path of files) {
 }
 
 const newTree = await api('POST', `/repos/${full}/git/trees`, { tree })
+// 远端提交信息取本地最新提交的标题，便于回查
+const subject = execFileSync('git', ['log', '-1', '--format=%s'], { cwd: root, encoding: 'utf8' }).trim()
 const commit = await api('POST', `/repos/${full}/git/commits`, {
-  message: 'feat: initial dsh-plugin-index',
+  message: subject || 'chore: sync',
   tree: newTree.sha,
   parents,
 })

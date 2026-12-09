@@ -58,6 +58,18 @@ npx tsx src/cli.ts native --dsh-dir . --out public
 
 发 PR 在 `data/seeds.json` 的 `repos` 数组里加一行仓库全名即可；每日构建会自动覆盖。
 
+## 发布（维护者）
+
+本机 `github.com:443` 不可达、只有 `api.github.com` 通（FastGithub 本地转发），所以不用 `git push`，改为纯 API 上传：
+
+```powershell
+$env:GITHUB_TOKEN='<PAT, scope=repo+workflow>'
+$env:NODE_TLS_REJECT_UNAUTHORIZED='0'   # 仅因为本机有 FastGithub 的 MITM 证书
+node scripts/publish-api.mjs --repo dsh-plugin-index
+```
+
+它做四件事：建仓库（已存在则跳过）、用 Git Data API 把当前工作区全部已跟踪文件提交成一个 commit、开启 Pages（`main` / `docs`）、手动触发一次 `daily-index`。
+
 ## License
 
 MIT
