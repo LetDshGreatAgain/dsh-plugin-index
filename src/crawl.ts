@@ -215,6 +215,13 @@ async function buildEntry(
     variants.push(await resolveInstallTarget(repo, { ...variant, npmVersion: version }, npmProbe))
   }
 
+  // 技能合集类仓库可能有上百个 SKILL.md，截断以免单条记录把分片撑爆；插件/preset/mcp 不截断
+  const skillVariants = variants.filter((v) => v.type === 'skill')
+  const effective =
+    skillVariants.length > MAX_SKILLS_PER_REPO
+      ? [...variants.filter((v) => v.type !== 'skill'), ...skillVariants.slice(0, MAX_SKILLS_PER_REPO)]
+      : variants
+
   const pkgRoot = packages['']
   const name = pkgRoot?.name ?? meta.fullName.split('/')[1] ?? meta.fullName
   const description = meta.description ?? pkgRoot?.description ?? ''
@@ -237,7 +244,7 @@ async function buildEntry(
       hasTests: hasTests(tree.entries),
       npmDownloads: null,
     }),
-    variants,
+    variants: effective,
     links: {
       repo: `https://github.com/${repo}`,
       npm: pkgRoot?.name ? `https://www.npmjs.com/package/${pkgRoot.name}` : null,
@@ -280,6 +287,8 @@ async function discover(options: CrawlOptions): Promise<{ repos: RepoMeta[]; par
 
   return { repos: [...repos.values()], partial: false }
 }
+
+const MAX_SKILLS_PER_REPO = 80
 
 export const DEFAULT_QUERIES = [
   'topic:dsh-plugin',

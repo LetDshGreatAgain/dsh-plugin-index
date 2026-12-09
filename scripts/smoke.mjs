@@ -60,7 +60,8 @@ if (!localIndex) {
   const format1 = await loadJson(`${base}/index.format1.json`)
   check(Array.isArray(format1.plugins), 'format1.plugins must be an array')
   for (const p of format1.plugins.slice(0, 50)) {
-    check(typeof p.name === 'string' && /^\d+\.\d+\.\d+/.test(p.version ?? ''), `format1: bad plugin ${p.name}@${p.version}`)
+    const v = p.versions?.[0]?.version
+    check(typeof p.name === 'string' && /^\d+\.\d+\.\d+/.test(v ?? ''), `format1: bad plugin ${p.name}@${v}`)
   }
 
   const native = await loadJson(`${base}/native.json`)
