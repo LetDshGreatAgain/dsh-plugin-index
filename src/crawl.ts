@@ -269,12 +269,27 @@ async function discover(options: CrawlOptions): Promise<{ repos: RepoMeta[]; par
     }
   }
 
-  for (const query of options.queries ?? []) {
+  // query 池按「每 query 固定预算」取用，而不是一条 query 吃满 limit 再换下一条：
+  // 否则第一条 `topic:dsh-plugin` 的一页就能占满 100 个名额，后面的开发类 query
+  // 永远轮不到。把 limit 平均分给每条 query，每条 query 翻页直到用自己的预算，
+  // 这样池子里每条 query 都能有贡献，单 query 时又等于原来的全量行为。
+  const queries = options.queries ?? []
+  const base = queries.length > 0 ? Math.floor(limit / queries.length) : 0
+  const extra = queries.length > 0 ? limit % queries.length : 0
+  for (let qi = 0; qi < queries.length && repos.size < limit; qi += 1) {
+    const query = queries[qi]!
+    const budget = base + (qi < extra ? 1 : 0)
+    if (budget <= 0) continue
+    const startSize = repos.size
     for (let page = 1; page <= 10 && repos.size < limit; page += 1) {
+      if (repos.size - startSize >= budget) break
       try {
         const batch = await client.searchRepos(query, page)
         if (batch.length === 0) break
-        batch.forEach(add)
+        for (const meta of batch) {
+          if (repos.size - startSize >= budget || repos.size >= limit) break
+          add(meta)
+        }
         // 不足一页说明没有下一页；GitHub 对越界页返回 404/422，同样视为结束
         if (batch.length < 100) break
       } catch (error) {

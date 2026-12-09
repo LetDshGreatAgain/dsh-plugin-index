@@ -61,8 +61,9 @@ npx tsx src/cli.ts native --dsh-dir . --out public
 - `CORE_QUERIES`：`topic:dsh-plugin`、`topic:dsh-skill`、`dsh-plugin in:name`、`deepseek-harness plugin in:readme`
 - `DEV_QUERIES`：开发工具垂类，用 `dsh-plugin <英文工程词> in:name,description`（code / test / review / mcp / browser / git / skill / lsp）再补 `dsh-skill`、`deepseek harness skill`。裸 `dsh <词>` 会撞上大量名字带 dsh 的无关仓库，必须带 `dsh-plugin` 限定。
 
-临时换 query 池不用改代码：
+`limit` 会**按 query 数量均分**（每条 query 一个预算），再按预算翻页，保证后面的开发类 query 不会被第一条 query 的一整页吃光名额。
 
+临时换 query 池不用改代码：
 ```bash
 # 用 | 或换行分隔；不能用逗号（query 本身含 in:name,description）
 DSH_INDEX_QUERIES='dsh-plugin mcp in:name,description|dsh-skill in:name,description' npx tsx src/cli.ts crawl ...

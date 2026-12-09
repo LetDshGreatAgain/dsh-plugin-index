@@ -112,8 +112,7 @@ describe('crawl', () => {
     expect(second.calls.filter((u) => u.includes('raw.githubusercontent.com'))).toHaveLength(0)
   })
 
-  it('falls back to a git install target when the npm package does not exist', async () => {
-    const { fn } = setUpFetch()
+  it('falls back to a git install target when the npm package does not exist', async () => {    const { fn } = setUpFetch()
     const opts = options(fn, 'full')
     opts.npmProbe = async () => false
     await crawl(opts)
@@ -121,5 +120,49 @@ describe('crawl', () => {
     const plugin = index.entries[0]!.variants.find((v) => v.type === 'plugin')!
     expect(plugin.installTarget).toBe('git+https://github.com/o/r')
     expect(plugin.registry).toBeNull()
+  })
+
+  it('shares the limit across every query so later queries are not starved', async () => {
+    const repoItem = (fullName: string) => ({
+      full_name: fullName,
+      default_branch: 'main',
+      description: 'plugin repo',
+      stargazers_count: 10,
+      license: { spdx_id: 'MIT' },
+      archived: false,
+      fork: false,
+      pushed_at: '2026-12-01T00:00:00Z',
+      updated_at: '2026-12-02T00:00:00Z',
+      topics: ['dsh-plugin'],
+      homepage: null,
+    })
+    const fn: typeof fetch = async (input) => {
+      const url = String(input)
+      if (url.includes('/search/repositories')) {
+        const q = decodeURIComponent(new URL(url).searchParams.get('q') ?? '')
+        const prefix = q.includes('topic:first') ? 'first' : 'second'
+        return Response.json({
+          items: Array.from({ length: 10 }, (_, i) => repoItem(`${prefix}/r${i}`)),
+        })
+      }
+      if (url.includes('/git/trees/')) {
+        return Response.json({ truncated: false, tree: [{ path: 'package.json', type: 'blob' }] })
+      }
+      if (url.startsWith('https://raw.githubusercontent.com/')) {
+        return new Response(JSON.stringify({ name: 'dsh-x', version: '1.0.0', dsh: { bundle: {} } }), {
+          status: 200,
+        })
+      }
+      return new Response('nf', { status: 404 })
+    }
+    const opts = { ...options(fn, 'full'), limit: 4, queries: ['topic:first', 'topic:second'] }
+    await crawl(opts)
+    const index = validateIndexFile(
+      JSON.parse(await readFile(join(outDir, 'index.json'), 'utf8')) as unknown,
+    )
+    const names = index.entries.map((entry) => entry.repo ?? '')
+    const owners = names.map((name) => name.split('/')[0])
+    expect(owners.filter((owner) => owner === 'first')).toHaveLength(2)
+    expect(owners.filter((owner) => owner === 'second')).toHaveLength(2)
   })
 })
