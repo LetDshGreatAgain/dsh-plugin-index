@@ -1,7 +1,8 @@
 {
-  "$comment": "人工种子列表：主题搜索容易漏掉的老仓库 / 尚未打 topic 的仓库。每日构建会与自动发现结果合并去重。",
+  "$comment": "人工种子列表：主题搜索容易漏掉的老仓库 / 尚未打 topic 的仓库 / query 预算切不到的旗舰仓库。每日构建会与自动发现结果合并去重。",
   "repos": [
     "dacqedqwdwsa/dsh-plugin-index",
-    "dacqedqwdwsa/dsh-plugin-scout"
+    "dacqedqwdwsa/dsh-plugin-scout",
+    "omdsh-dev/DSH-better-sidebar"
   ]
 }
